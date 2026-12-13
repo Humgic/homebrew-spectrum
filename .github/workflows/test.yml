@@ -1,0 +1,32 @@
+name: Test Homebrew installation
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    steps:
+      - name: Set up Homebrew and check out the tap
+        uses: Homebrew/actions/setup-homebrew@9938643fc0d849caeb9950072e7d54294e160eb2
+        with:
+          stable: true
+      - name: Install the stable formula
+        run: |
+          if brew help trust >/dev/null 2>&1; then
+            brew trust --formula humgic/spectrum/spectrum
+          fi
+          brew install humgic/spectrum/spectrum
+          msa --version
+      - name: Render a generated test tone
+        run: brew test humgic/spectrum/spectrum

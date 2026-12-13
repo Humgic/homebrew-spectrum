@@ -1,37 +1,35 @@
-# Homebrew · Musical Spectrum
+# Musical Spectrum for Homebrew
 
-[Formula](Formula/spectrum.rb) · [Analyzer source](https://github.com/Humgic/musical-spectrum) · [中文使用说明](https://github.com/Humgic/musical-spectrum/blob/main/README.md) · [Benchmarks](https://github.com/Humgic/musical-spectrum/blob/main/docs/performance.md)
+[Formula](Formula/spectrum.rb) · [Source](https://github.com/Humgic/musical-spectrum) · [中文使用说明](https://github.com/Humgic/musical-spectrum/blob/main/README.md) · [Benchmarks](https://github.com/Humgic/musical-spectrum/blob/main/docs/performance.md)
 
-This tap installs **Musical Spectrum**, a C++ command-line tool that turns audio into pitch-labelled PNG spectrograms. The two commands `msa` and `spectrum_analyzer` run the same program.
+Musical Spectrum renders pitch-labelled PNG spectrograms from audio files. This tap installs [version 3.2.0](https://github.com/Humgic/musical-spectrum/releases/tag/v3.2.0) by default. The commands `msa` and `spectrum_analyzer` run the same program.
 
-[![Musical Spectrum rendering of three reference pitches, a sequence of notes and a rising sweep.](https://raw.githubusercontent.com/Humgic/musical-spectrum/main/docs/octaves.png)](https://github.com/Humgic/musical-spectrum/blob/main/examples/octaves.py)
+[![Three A notes, an FM arpeggio and an exponential sweep plotted by Musical Spectrum.](https://raw.githubusercontent.com/Humgic/musical-spectrum/v3.2.0/docs/octaves.png)](https://github.com/Humgic/musical-spectrum/blob/v3.2.0/examples/octaves.py)
 
-## Install the current analyzer
-
-Use the fully qualified formula name to select this tap. The corrected FFT and PNG pipeline is on the **HEAD** channel.
+## Install and test
 
 ```sh
 brew tap humgic/spectrum
-brew install --HEAD humgic/spectrum/spectrum
+brew install humgic/spectrum/spectrum
 msa --version
-msa --help
+brew test humgic/spectrum/spectrum
 ```
 
-| Channel | Source | What to expect |
-| --- | --- | --- |
-| `--HEAD` | [main](https://github.com/Humgic/musical-spectrum/tree/main) | Real-input FFT, libpng output, pitch labels and the optional fast PNG mode. |
-| Default | [v3.0.0](https://github.com/Humgic/musical-spectrum/tree/v3.0.0) | Historical OpenCV build. This version predates the FFT repair and can produce empty spectra. |
+If Homebrew requests trust, review the [formula](Formula/spectrum.rb) and run `brew trust --formula humgic/spectrum/spectrum` before installing.
 
-## Render a phrase
+The formula builds the [versioned source package](https://github.com/Humgic/musical-spectrum/releases/download/v3.2.0/musical-spectrum-3.2.0.tar.gz) and verifies its [SHA-256 checksum](https://github.com/Humgic/musical-spectrum/releases/download/v3.2.0/SHA256SUMS). The installation test synthesizes a 440 Hz tone and verifies the PNG signature and dimensions.
 
-Replace `take.wav` with an audio file on your machine. This example selects five seconds starting at 1.5 seconds, then writes a PNG spanning four octaves.
+For a development build, use `brew install --HEAD humgic/spectrum/spectrum` on a fresh installation.
+
+## Render a known signal
 
 ```sh
-msa take.wav phrase.png -b 1.5 -d 5 -l C3 -u C7
+curl -fLO https://github.com/Humgic/musical-spectrum/releases/download/v3.2.0/octaves.wav
+msa octaves.wav octaves.png -l C2 -u C9 -s 160 -n 8192
 ```
 
-For an input with known pitches, use the [eight-second example](https://github.com/Humgic/musical-spectrum/blob/main/README.en.md). To check the installation, run `brew info humgic/spectrum/spectrum` and `brew test humgic/spectrum/spectrum`. The HEAD test runs the analyzer on a WAV fixture and checks the PNG signature.
+For a stereo recording, use `msa take.wav right.png --channel 2 -b 1.5 -d 5` to inspect five seconds of the right channel. See the [CLI guide](https://github.com/Humgic/musical-spectrum/blob/v3.2.0/README.en.md) for frequency bounds, directory mode and FFT settings.
 
 ## 中文速览
 
-这个仓库负责 Homebrew 安装，算法、示例音频生成脚本和性能测试在[主项目](https://github.com/Humgic/musical-spectrum)。请使用上面的 `--HEAD` 命令安装修复后的版本。默认通道仍固定在 v3.0.0，早于频谱计算修复。安装后可用 `msa` 或 `spectrum_analyzer`，两者调用同一程序。
+上面的命令安装稳定版。如果 Homebrew 提示需要信任第三方配方，核对配方后可运行 `brew trust --formula humgic/spectrum/spectrum`，再执行安装命令。程序按块读取音频，可选择声道，也可按音名限定频率范围。示例音频由[公开脚本](https://github.com/Humgic/musical-spectrum/blob/v3.2.0/examples/octaves.py)合成，前三个音分别是 A3、A4 和 A5。运行 `brew test humgic/spectrum/spectrum` 可以检查已安装的程序能否生成频谱图。
